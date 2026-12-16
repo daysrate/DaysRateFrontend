@@ -113,3 +113,80 @@ export type HandoffResponse = {
   click_id: string;
   destination_url: string;
 };
+
+// --- Institution directory (GET /directory/...) ---------------------------
+
+export type Paginated<T> = { count: number; next: string | null; previous: string | null; results: T[] };
+
+export type DirectoryInstitution = {
+  slug: string;
+  display_name: string;
+  legal_name: string;
+  institution_type: string;
+  institution_type_label: string;
+  country: { iso_code: string; name: string };
+  logo: string | null;
+  description: string;
+  supported_currencies: string[];
+  branch_count: number;
+  verified_at: string | null;
+};
+
+export type DirectoryBranch = {
+  id: number;
+  name: string;
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  state_region: string;
+  postal_code: string;
+  country: string;
+  latitude: string | null;
+  longitude: string | null;
+  phone: string;
+  supported_currencies: string[];
+  available_services: { value: string; label: string }[];
+  operating_hours: {
+    weekday: number;
+    weekday_label: string;
+    opens_at: string | null;
+    closes_at: string | null;
+    is_closed: boolean;
+    timezone: string;
+  }[];
+};
+
+export type DirectoryRate = {
+  id: number;
+  pair: string;
+  branch: string | null;
+  buy_rate: string | null;
+  sell_rate: string | null;
+  mid_rate: string | null;
+  fixed_fee: string;
+  variable_fee_bps: number;
+  delivery_method: string;
+  quote_type: QuoteType;
+  rate_timestamp: string;
+  valid_until: string;
+};
+
+export type DirectoryInstitutionDetail = DirectoryInstitution & {
+  regulator: string;
+  licence_number: string;
+  registration_number: string;
+  year_established: number | null;
+  /** https only; null when the institution has no secure website on record. */
+  website_url: string | null;
+  business_email: string;
+  business_phone: string;
+  registered_address: string;
+  branches: DirectoryBranch[];
+  current_rates: DirectoryRate[];
+};
+
+export type DirectoryFilters = {
+  types: { value: string; label: string }[];
+  countries: { iso_code: string; name: string }[];
+  currencies: string[];
+};

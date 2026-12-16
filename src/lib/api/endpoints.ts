@@ -5,6 +5,10 @@ import type {
   Country,
   Currency,
   CurrencyPair,
+  DirectoryFilters,
+  DirectoryInstitution,
+  DirectoryInstitutionDetail,
+  Paginated,
   HandoffResponse,
   Quotation,
 } from "./types";
@@ -55,3 +59,27 @@ export function submitContactMessage(body: ContactMessage) {
     cache: "no-store",
   });
 }
+
+// --- Institution directory ---------------------------------------------------
+
+export type DirectoryQuery = { search?: string; country?: string; type?: string; currency?: string; page?: number };
+
+/** Profiles change rarely; five minutes keeps the directory cheap to serve. */
+export function getDirectory(query: DirectoryQuery) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "" && !(key === "page" && value === 1)) params.set(key, String(value));
+  }
+  const qs = params.toString();
+  return apiFetch<Paginated<DirectoryInstitution>>(`directory/institutions${qs ? `?${qs}` : ""}`, { next: { revalidate: 300 } });
+}
+
+export const getDirectoryFilters = () => apiFetch<DirectoryFilters>("directory/filters", { next: { revalidate: 300 } });
+
+/**
+ * Includes current rates, so it is cached for a minute only. Every rate
+ * carries its own timestamp and validity, and the page re-checks expiry in
+ * the browser, so caching can never make a rate look current.
+ */
+export const getInstitution = (slug: string) =>
+  apiFetch<DirectoryInstitutionDetail>(`directory/institutions/${encodeURIComponent(slug)}`, { next: { revalidate: 60 } });

@@ -6,7 +6,7 @@ export type NavLink = { href: string; label: string; ready: boolean };
 export const MAIN_NAV: NavLink[] = [
   { href: "/compare", label: "Compare Rates", ready: true },
   { href: "/rates", label: "Market Rates", ready: false },
-  { href: "/institutions", label: "Institutions", ready: false },
+  { href: "/institutions", label: "Institutions", ready: true },
   { href: "/market-insights", label: "Market Insights", ready: false },
   { href: "/education", label: "Academy", ready: false },
   { href: "/business", label: "For Businesses", ready: false },
@@ -16,7 +16,10 @@ export const MAIN_NAV: NavLink[] = [
 export const FOOTER_GROUPS: { heading: string; links: { href: string; label: string }[] }[] = [
   {
     heading: "Compare",
-    links: [{ href: "/compare", label: "Compare rates" }],
+    links: [
+      { href: "/compare", label: "Compare rates" },
+      { href: "/institutions", label: "Verified institutions" },
+    ],
   },
   {
     heading: "Company",
