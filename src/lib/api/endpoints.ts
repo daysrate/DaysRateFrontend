@@ -37,3 +37,21 @@ export const createHandoff = (comparisonResultId: number) =>
     body: JSON.stringify({ comparison_result: comparisonResultId }),
     cache: "no-store",
   });
+
+export type ContactMessage = {
+  name: string;
+  email: string;
+  phone_number?: string;
+  msg_subject: string;
+  message: string;
+  /** Honeypot; always empty from real visitors. */
+  website?: string;
+};
+
+export function submitContactMessage(body: ContactMessage) {
+  return apiFetch<{ status: "received" }>("config/contact/submit", {
+    method: "POST",
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+}

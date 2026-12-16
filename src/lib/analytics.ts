@@ -12,6 +12,7 @@ type Events = {
   quotation_expanded: { rank: number };
   provider_cta_clicked: { rank: number; click_id: string };
   provider_cta_failed: { rank: number; code: string };
+  contact_submitted: { topic: string };
 };
 
 export function amountBucket(amount: string): string {

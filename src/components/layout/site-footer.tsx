@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
 import { Disclaimer } from "./disclaimer";
-import { MAIN_NAV } from "./nav-links";
+import { FOOTER_GROUPS } from "./nav-links";
 
 export function SiteFooter() {
   return (
@@ -15,11 +15,20 @@ export function SiteFooter() {
           </p>
         </div>
         <div className="space-y-6">
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            {MAIN_NAV.filter((l) => l.ready).map((l) => (
-              <Link key={l.href} href={l.href} className="text-white/85 hover:text-white">
-                {l.label}
-              </Link>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3">
+            {FOOTER_GROUPS.map((group) => (
+              <div key={group.heading}>
+                <h2 className="font-semibold text-white">{group.heading}</h2>
+                <ul className="mt-3 space-y-2">
+                  {group.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="text-white/75 hover:text-white">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </nav>
           <Disclaimer />
