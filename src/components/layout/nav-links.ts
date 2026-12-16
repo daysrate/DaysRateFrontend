@@ -1,0 +1,14 @@
+export type NavLink = { href: string; label: string; ready: boolean };
+
+// `ready: false` routes are planned for later Phase 4 slices
+// (docs/phase4/01-architecture-plan.md §7); they render as "coming soon"
+// instead of linking to a page that doesn't exist yet.
+export const MAIN_NAV: NavLink[] = [
+  { href: "/compare", label: "Compare Rates", ready: true },
+  { href: "/rates", label: "Market Rates", ready: false },
+  { href: "/institutions", label: "Institutions", ready: false },
+  { href: "/market-insights", label: "Market Insights", ready: false },
+  { href: "/education", label: "Academy", ready: false },
+  { href: "/business", label: "For Businesses", ready: false },
+  { href: "/about", label: "About Us", ready: false },
+];
