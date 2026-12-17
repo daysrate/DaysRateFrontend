@@ -6,13 +6,14 @@ import { ExternalLink, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api/client";
-import { createHandoff } from "@/lib/api/endpoints";
+import { createHandoff, handoffRedirectUrl } from "@/lib/api/endpoints";
 
 const HANDOFF_ERRORS: Record<string, string> = {
   quote_expired: "This quotation has expired. Refresh to see current rates.",
   result_expired: "These results are too old to use. Refresh to see current rates.",
   provider_unverified: "This provider is not currently verified, so we can't send you there.",
   invalid_destination: "This provider has no secure website on record.",
+  delivery_unsupported: "This provider's quote doesn't cover that delivery method.",
   reference_rate: "This is a reference rate — there is no provider to continue with.",
 };
 
@@ -28,24 +29,33 @@ export function isSafeDestination(url: string): boolean {
 type Props = {
   resultId: number;
   rank: number;
+  /** Campaign code from the landing URL, if any; the backend ignores unknown ones. */
+  campaign?: string;
   providerName: string;
   disabled?: boolean;
   onExpired?: () => void;
   navigate?: (url: string) => void;
 };
 
-export function HandoffButton({ resultId, rank, providerName, disabled, onExpired, navigate }: Props) {
+export function HandoffButton({ resultId, rank, providerName, campaign, disabled, onExpired, navigate }: Props) {
   const mutation = useMutation({
     mutationFn: async () => {
-      const handoff = await createHandoff(resultId);
-      if (!isSafeDestination(handoff.destination_url)) {
+      const handoff = await createHandoff({
+        comparison_result: resultId,
+        channel: "WEB",
+        ...(campaign ? { campaign } : {}),
+      });
+      // The browser goes through Days Rate's own redirect link (which records
+      // the visit); the provider URL is still checked as defence in depth.
+      const target = handoffRedirectUrl(handoff.reference);
+      if (!target || !isSafeDestination(handoff.destination_url)) {
         throw new ApiError(0, { code: "invalid_destination" }, "unsafe destination");
       }
-      return handoff;
+      return { ...handoff, target };
     },
-    onSuccess: ({ click_id, destination_url }) => {
-      track("provider_cta_clicked", { rank, click_id });
-      (navigate ?? ((url: string) => window.location.assign(url)))(destination_url);
+    onSuccess: ({ reference, target }) => {
+      track("provider_cta_clicked", { rank, click_id: reference });
+      (navigate ?? ((url: string) => window.location.assign(url)))(target);
     },
     onError: (error) => {
       const code = error instanceof ApiError ? (error.code ?? String(error.status)) : "network";

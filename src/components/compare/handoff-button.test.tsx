@@ -14,7 +14,17 @@ function setup(destination: string, status = 201, body?: unknown) {
   server.use(
     http.post(`${API}/handoffs`, async ({ request }) => {
       requestBody = await request.json();
-      return HttpResponse.json(body ?? { click_id: CLICK, destination_url: destination }, { status });
+      return HttpResponse.json(
+        body ?? {
+          reference: CLICK,
+          click_id: CLICK,
+          destination_url: destination,
+          redirect_url: `http://internal:8000/api/v1/handoffs/${CLICK}/redirect/`,
+          expires_at: "2026-12-17T12:15:00Z",
+          opens_provider_app: false,
+        },
+        { status },
+      );
     }),
   );
   const navigate = vi.fn();
@@ -24,14 +34,45 @@ function setup(destination: string, status = 201, body?: unknown) {
 }
 
 describe("HandoffButton", () => {
-  it("records the click with only the result id, then goes to the backend-built destination", async () => {
+  it("sends only ids and the channel, then goes through the same-origin redirect link", async () => {
     const user = userEvent.setup();
     const dest = `https://provider.example/fx?utm_source=daysrate&dr_click=${CLICK}`;
     const { navigate, requestBody } = setup(dest);
     await user.click(screen.getByRole("button", { name: /go to alpha bdc/i }));
 
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith(dest));
-    expect(requestBody()).toEqual({ comparison_result: 42 });
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith(`${window.location.origin}/backend/handoffs/${CLICK}/redirect`),
+    );
+    expect(requestBody()).toEqual({ comparison_result: 42, channel: "WEB" });
+  });
+
+  it("passes a campaign code through for the backend to check", async () => {
+    const user = userEvent.setup();
+    let body: unknown;
+    server.use(
+      http.post(`${API}/handoffs`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ code: "quote_expired" }, { status: 409 });
+      }),
+    );
+    renderWithQuery(<HandoffButton resultId={7} rank={1} providerName="Alpha BDC" campaign="spring-fx" />);
+    await user.click(screen.getByRole("button", { name: /go to alpha bdc/i }));
+    await waitFor(() => expect(body).toEqual({ comparison_result: 7, channel: "WEB", campaign: "spring-fx" }));
+  });
+
+  it("refuses a malformed handoff reference", async () => {
+    const user = userEvent.setup();
+    const { navigate } = setup("", 201, {
+      reference: "../../evil",
+      click_id: "x",
+      destination_url: "https://provider.example/",
+      redirect_url: "https://evil.example/",
+      expires_at: "2026-12-17T12:15:00Z",
+      opens_provider_app: false,
+    });
+    await user.click(screen.getByRole("button", { name: /go to alpha bdc/i }));
+    expect(await screen.findByText("This provider has no secure website on record.")).toBeInTheDocument();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it("refuses to navigate to a non-https destination", async () => {

@@ -109,9 +109,24 @@ export type ComparisonRequest = {
   sort_by?: SortOption;
 };
 
+export type HandoffChannel = "WEB" | "ANDROID" | "IOS" | "CAMPAIGN_LANDING" | "ORGANIC_SEARCH" | "OTHER";
+
+export type HandoffRequest = {
+  comparison_result: number;
+  channel: HandoffChannel;
+  campaign?: string;
+};
+
 export type HandoffResponse = {
+  /** Unique handoff reference (also sent to the provider as dr_click). */
+  reference: string;
   click_id: string;
+  /** Final https URL on the provider's approved domain. */
   destination_url: string;
+  /** Short-lived Days Rate link that records the visit and redirects. */
+  redirect_url: string;
+  expires_at: string;
+  opens_provider_app: boolean;
 };
 
 // --- Institution directory (GET /directory/...) ---------------------------

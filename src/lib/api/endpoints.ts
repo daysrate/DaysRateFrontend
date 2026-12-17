@@ -1,4 +1,4 @@
-import { apiFetch } from "./client";
+import { apiFetch, apiUrl } from "./client";
 import type {
   ComparisonQuery,
   ComparisonRequest,
@@ -9,6 +9,7 @@ import type {
   DirectoryInstitution,
   DirectoryInstitutionDetail,
   Paginated,
+  HandoffRequest,
   HandoffResponse,
   Quotation,
 } from "./types";
@@ -35,12 +36,23 @@ export const searchComparison = (request: ComparisonRequest) =>
 export const getComparison = (id: string) =>
   apiFetch<ComparisonQuery>(`comparisons/${encodeURIComponent(id)}`, { cache: "no-store" });
 
-export const createHandoff = (comparisonResultId: number) =>
+export const createHandoff = (request: HandoffRequest) =>
   apiFetch<HandoffResponse>("handoffs", {
     method: "POST",
-    body: JSON.stringify({ comparison_result: comparisonResultId }),
+    body: JSON.stringify(request),
     cache: "no-store",
   });
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The same-origin redirect link for a handoff. The /backend proxy passes the
+ * backend's 302 straight to the browser, so the visit is recorded and the
+ * browser lands on the provider's approved URL. Null for a malformed
+ * reference — never build a link from one.
+ */
+export const handoffRedirectUrl = (reference: string): string | null =>
+  UUID.test(reference) ? apiUrl(`handoffs/${reference}/redirect`) : null;
 
 export type ContactMessage = {
   name: string;

@@ -58,10 +58,17 @@ export default function PrivacyPolicyPage() {
 
       <h2 id="handoff">Going to a provider</h2>
       <p>
-        When you choose &ldquo;Go to provider&rdquo;, we record which quotation you chose, a randomly generated click reference
-        and the time, then send you to the provider&apos;s website. The link we send you to includes that click reference, the
-        currency pair and a note that you came from Days Rate, so the provider can recognise the referral. It does not include
-        your amount, name or contact details.
+        When you choose &ldquo;Go to provider&rdquo;, we record which quotation you chose, a randomly generated click reference,
+        the time, whether you came from our website or app, any Days Rate campaign you arrived through, and whether you
+        followed our link. We then send you to the provider&apos;s website. The link includes that click reference, the
+        currency pair or campaign, a note that you came from Days Rate and, where we have an agreement with the provider,
+        their referral code, so the provider can recognise the referral. It does not include your amount, name or contact
+        details.
+      </p>
+      <p>
+        If a request to go to a provider is refused (for example because the quotation has expired), we keep a short record
+        of the reason with a code derived from your connection that changes every day, so we can spot misuse. It cannot be
+        used to identify you or follow you across days.
       </p>
       <p>
         Anything you give the provider after that is handled under the provider&apos;s own privacy policy, which you should read
