@@ -248,6 +248,7 @@ export function ComparisonResults({ search }: { search: CompareSearch }) {
                   now={now}
                   best={result.rank === 1 && data.sort_by === "net_payout"}
                   onExpired={() => setExpiredNotice(true)}
+                  campaign={search.campaign}
                 />
               </li>
             ))}

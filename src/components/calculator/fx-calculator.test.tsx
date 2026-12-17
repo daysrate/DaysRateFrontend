@@ -38,6 +38,19 @@ describe("FxCalculator", () => {
     });
   });
 
+  it("keeps a campaign from the landing URL", async () => {
+    window.history.replaceState(null, "", "/?campaign=spring-fx");
+    try {
+      const user = userEvent.setup();
+      renderCalculator();
+      await user.click(screen.getByRole("button", { name: /compare rates/i }));
+      await waitFor(() => expect(push).toHaveBeenCalledOnce());
+      expect(new URL(push.mock.calls[0][0], "http://x").searchParams.get("campaign")).toBe("spring-fx");
+    } finally {
+      window.history.replaceState(null, "", "/");
+    }
+  });
+
   it("validates the amount and does not submit", async () => {
     const user = userEvent.setup();
     renderCalculator();

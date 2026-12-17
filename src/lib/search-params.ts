@@ -13,6 +13,9 @@ const amount = z
 const currencyCode = z.string().regex(/^[A-Z]{3}$/, "Choose a currency");
 const countryCode = z.union([z.string().regex(/^[A-Z]{2}$/), z.literal("")]);
 
+/** A Days Rate campaign code (same shape as the backend's slug). */
+const campaignCode = z.string().regex(/^[a-z0-9_-]{1,60}$/i);
+
 export const calculatorSchema = z
   .object({
     amount,
@@ -34,6 +37,10 @@ export const compareSearchSchema = z.object({
   receiveCountry: countryCode.catch(""),
   method: z.union([z.enum(DELIVERY_METHODS), z.literal("")]).catch(""),
   sort: z.enum(SORT_OPTIONS).catch("net_payout"),
+  // Campaign landing links carry ?campaign=<code> through the journey in
+  // the URL only (nothing stored in the browser); the backend decides
+  // whether it is a real, running campaign.
+  campaign: campaignCode.optional().catch(undefined),
 });
 
 export type CompareSearch = z.infer<typeof compareSearchSchema>;
@@ -47,7 +54,14 @@ export function toQueryString(search: CompareSearch): string {
   if (search.receiveCountry) params.set("receiveCountry", search.receiveCountry);
   if (search.method) params.set("method", search.method);
   if (search.sort !== "net_payout") params.set("sort", search.sort);
+  if (search.campaign) params.set("campaign", search.campaign);
   return params.toString();
+}
+
+/** The campaign code in a URL query string, if it is well-formed. */
+export function campaignFrom(query: string): string | undefined {
+  const parsed = campaignCode.safeParse(new URLSearchParams(query).get("campaign") ?? "");
+  return parsed.success ? parsed.data : undefined;
 }
 
 export function parseCompareSearch(params: URLSearchParams): CompareSearch | null {

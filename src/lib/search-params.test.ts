@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { pairs } from "@/test/fixtures";
-import { calculatorSchema, isSupportedCorridor, parseCompareSearch, toComparisonRequest, toQueryString } from "./search-params";
+import {
+  calculatorSchema,
+  campaignFrom,
+  isSupportedCorridor,
+  parseCompareSearch,
+  toComparisonRequest,
+  toQueryString,
+} from "./search-params";
 
 const valid = { amount: "1000", from: "USD", to: "NGN", sendCountry: "", receiveCountry: "", method: "" as const };
 
@@ -55,5 +62,20 @@ describe("URL round trip", () => {
   it("sends the receiving country as the backend's single country field", () => {
     const request = toComparisonRequest({ ...valid, sendCountry: "US", receiveCountry: "NG", sort: "net_payout" });
     expect(request).toEqual({ send_amount: "1000", send_currency: "USD", receive_currency: "NGN", country: "NG", sort_by: "net_payout" });
+  });
+
+  it("carries a well-formed campaign code and drops a malformed one", () => {
+    const withCampaign = parseCompareSearch(new URLSearchParams("amount=50&from=USD&to=NGN&campaign=spring-fx"));
+    expect(withCampaign?.campaign).toBe("spring-fx");
+    expect(toQueryString(withCampaign!)).toContain("campaign=spring-fx");
+    const junk = parseCompareSearch(new URLSearchParams("amount=50&from=USD&to=NGN&campaign=<script>"));
+    expect(junk?.campaign).toBeUndefined();
+    expect(toComparisonRequest(withCampaign!)).not.toHaveProperty("campaign");
+  });
+
+  it("reads the campaign from a landing URL", () => {
+    expect(campaignFrom("?campaign=summer_27")).toBe("summer_27");
+    expect(campaignFrom("?campaign=a%20b")).toBeUndefined();
+    expect(campaignFrom("")).toBeUndefined();
   });
 });

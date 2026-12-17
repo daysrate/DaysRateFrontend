@@ -14,6 +14,7 @@ import { DELIVERY_METHODS, type Country, type Currency, type CurrencyPair } from
 import { DELIVERY_METHOD_LABELS } from "@/lib/labels";
 import {
   calculatorSchema,
+  campaignFrom,
   isSupportedCorridor,
   toQueryString,
   type CalculatorValues,
@@ -84,7 +85,10 @@ export function FxCalculator({ currencies, pairs, countries, initial, layout = "
       amount_bucket: amountBucket(values.amount),
       delivery_method: values.method || null,
     });
-    const query = toQueryString({ ...values, sort: initial.sort });
+    // Read at submit time (not via useSearchParams) so static pages keep
+    // rendering the calculator on the server.
+    const campaign = campaignFrom(window.location.search);
+    const query = toQueryString({ ...values, sort: initial.sort, campaign });
     startTransition(() => router.push(`/compare?${query}`));
   };
 

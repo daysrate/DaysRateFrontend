@@ -19,6 +19,7 @@ type Props = {
   now: number;
   best: boolean;
   onExpired: () => void;
+  campaign?: string;
 };
 
 const NOT_REPORTED = "Not reported by provider";
@@ -36,7 +37,7 @@ export function isExpired(result: ComparisonResult, now: number): boolean {
   return new Date(result.valid_until).getTime() <= now;
 }
 
-export function ResultCard({ result, sendCurrency, receiveCurrency, sendAmount, now, best, onExpired }: Props) {
+export function ResultCard({ result, sendCurrency, receiveCurrency, sendAmount, now, best, onExpired, campaign }: Props) {
   const [open, setOpen] = useState(false);
   const expired = isExpired(result, now);
   const breakdownId = `breakdown-${result.id}`;
@@ -121,6 +122,7 @@ export function ResultCard({ result, sendCurrency, receiveCurrency, sendAmount, 
               providerName={result.provider_name}
               disabled={expired}
               onExpired={onExpired}
+              campaign={campaign}
             />
           ) : (
             <p className="max-w-48 text-sm text-cool-grey">Reference rate — no provider to continue with.</p>
