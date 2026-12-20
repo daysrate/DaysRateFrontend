@@ -1,5 +1,10 @@
 import { apiFetch, apiUrl } from "./client";
 import type {
+  AcademyArticle,
+  AcademyArticleDetail,
+  AcademyCategory,
+  AcademyCourse,
+  AcademyCourseDetail,
   ComparisonQuery,
   ComparisonRequest,
   Country,
@@ -8,7 +13,17 @@ import type {
   DirectoryFilters,
   DirectoryInstitution,
   DirectoryInstitutionDetail,
+  HistoricalRates,
+  MarketMethodology,
+  MarketPair,
+  MarketReport,
+  MarketReportDetail,
+  MarketSummary,
   Paginated,
+  ProviderComparison,
+  Quiz,
+  QuizResult,
+  RegionalInsights,
   HandoffRequest,
   HandoffResponse,
   Quotation,
@@ -77,13 +92,16 @@ export function submitContactMessage(body: ContactMessage) {
 export type DirectoryQuery = { search?: string; country?: string; type?: string; currency?: string; page?: number };
 
 /** Profiles change rarely; five minutes keeps the directory cheap to serve. */
-export function getDirectory(query: DirectoryQuery) {
+export const getDirectory = (query: DirectoryQuery) =>
+  apiFetch<Paginated<DirectoryInstitution>>(withQuery("directory/institutions", query), { next: { revalidate: 300 } });
+
+function withQuery(path: string, query: Record<string, string | number | undefined>): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== "" && !(key === "page" && value === 1)) params.set(key, String(value));
   }
   const qs = params.toString();
-  return apiFetch<Paginated<DirectoryInstitution>>(`directory/institutions${qs ? `?${qs}` : ""}`, { next: { revalidate: 300 } });
+  return qs ? `${path}?${qs}` : path;
 }
 
 export const getDirectoryFilters = () => apiFetch<DirectoryFilters>("directory/filters", { next: { revalidate: 300 } });
@@ -95,3 +113,43 @@ export const getDirectoryFilters = () => apiFetch<DirectoryFilters>("directory/f
  */
 export const getInstitution = (slug: string) =>
   apiFetch<DirectoryInstitutionDetail>(`directory/institutions/${encodeURIComponent(slug)}`, { next: { revalidate: 60 } });
+
+// --- Academy -------------------------------------------------------------------
+
+const ACADEMY = { next: { revalidate: 300 } };
+
+export type AcademyQuery = { search?: string; category?: string; type?: string; tag?: string; page?: number };
+
+export const getAcademyCategories = () => apiFetch<AcademyCategory[]>("academy/categories", ACADEMY);
+export const getAcademyArticles = (query: AcademyQuery) =>
+  apiFetch<Paginated<AcademyArticle>>(withQuery("academy/articles", query), ACADEMY);
+export const getAcademyArticle = (slug: string) =>
+  apiFetch<AcademyArticleDetail>(`academy/articles/${encodeURIComponent(slug)}`, ACADEMY);
+export const getAcademyCourses = (query: { page?: number } = {}) =>
+  apiFetch<Paginated<AcademyCourse>>(withQuery("academy/courses", query), ACADEMY);
+export const getAcademyCourse = (slug: string) =>
+  apiFetch<AcademyCourseDetail>(`academy/courses/${encodeURIComponent(slug)}`, ACADEMY);
+export const getQuiz = (id: number) => apiFetch<Quiz>(`academy/quizzes/${id}`, { cache: "no-store" });
+/** Scored by the backend and not stored: the website has no accounts. */
+export const checkQuiz = (id: number, answers: Record<number, number[]>) =>
+  apiFetch<QuizResult>(`academy/quizzes/${id}/check`, { method: "POST", body: JSON.stringify({ answers }), cache: "no-store" });
+
+// --- Market insights -------------------------------------------------------------
+
+/** Daily figures; each response says when its newest rate arrived. */
+const MARKET = { next: { revalidate: 300 } };
+
+export type MarketQuery = { pair?: string; rate_type?: string; from?: string; to?: string };
+
+export const getMarketPairs = () => apiFetch<MarketPair[]>("market-intelligence/pairs", MARKET);
+export const getHistoricalRates = (q: MarketQuery) => apiFetch<HistoricalRates>(withQuery("market-intelligence/historical-rates", q), MARKET);
+export const getMarketSummary = (q: MarketQuery) => apiFetch<MarketSummary>(withQuery("market-intelligence/market-summary", q), MARKET);
+export const getProviderComparison = (q: MarketQuery) =>
+  apiFetch<ProviderComparison>(withQuery("market-intelligence/provider-comparison", q), MARKET);
+export const getRegionalInsights = (q: MarketQuery) =>
+  apiFetch<RegionalInsights>(withQuery("market-intelligence/regional-insights", q), MARKET);
+export const getMethodology = () => apiFetch<MarketMethodology>("market-intelligence/methodology", MARKET);
+export const getMarketReports = (q: { kind?: string; pair?: string; page?: number; page_size?: number }) =>
+  apiFetch<Paginated<MarketReport>>(withQuery("market-intelligence/reports", q), MARKET);
+export const getMarketReport = (slug: string) =>
+  apiFetch<MarketReportDetail>(`market-intelligence/reports/${encodeURIComponent(slug)}`, MARKET);

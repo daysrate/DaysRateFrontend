@@ -7,8 +7,8 @@ export const MAIN_NAV: NavLink[] = [
   { href: "/compare", label: "Compare Rates", ready: true },
   { href: "/rates", label: "Market Rates", ready: false },
   { href: "/institutions", label: "Institutions", ready: true },
-  { href: "/market-insights", label: "Market Insights", ready: false },
-  { href: "/education", label: "Academy", ready: false },
+  { href: "/market-insights", label: "Market Insights", ready: true },
+  { href: "/education", label: "Academy", ready: true },
   { href: "/business", label: "For Businesses", ready: false },
   { href: "/about", label: "About Us", ready: true },
 ];
@@ -19,6 +19,14 @@ export const FOOTER_GROUPS: { heading: string; links: { href: string; label: str
     links: [
       { href: "/compare", label: "Compare rates" },
       { href: "/institutions", label: "Verified institutions" },
+    ],
+  },
+  {
+    heading: "Learn",
+    links: [
+      { href: "/education", label: "Academy" },
+      { href: "/market-insights", label: "Market insights" },
+      { href: "/market-insights/methodology", label: "Methodology" },
     ],
   },
   {

@@ -205,3 +205,168 @@ export type DirectoryFilters = {
   countries: { iso_code: string; name: string }[];
   currencies: string[];
 };
+
+// --- Academy -------------------------------------------------------------------
+
+export const CONTENT_TYPES = ["ARTICLE", "GUIDE", "VIDEO", "INTERVIEW", "MODULE", "RESOURCE", "FAQ"] as const;
+export type AcademyContentType = (typeof CONTENT_TYPES)[number];
+
+export type AcademyCategory = { slug: string; name: string; description: string; article_count: number };
+type CategoryRef = { slug: string; name: string };
+
+export type AcademyArticle = {
+  slug: string;
+  content_type: AcademyContentType;
+  title: string;
+  summary: string;
+  category: CategoryRef;
+  tags: { slug: string; name: string }[];
+  byline: string;
+  cover_image: string | null;
+  has_video: boolean;
+  is_featured: boolean;
+  reading_minutes: number;
+  published_at: string;
+  updated_at: string;
+};
+
+export type AcademyArticleDetail = AcademyArticle & {
+  /** The backend's small Markdown subset (no HTML). */
+  body: string;
+  video: { url: string; plays_in_app: boolean } | null;
+  attachments: { id: number; title: string; url: string; size_bytes: number | null }[];
+  quiz: { id: number; title: string; question_count: number; pass_percent: number } | null;
+  seo_title: string;
+  seo_description: string;
+};
+
+export type AcademyCourse = {
+  slug: string;
+  title: string;
+  summary: string;
+  category: CategoryRef;
+  level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+  cover_image: string | null;
+  lesson_count: number;
+  published_at: string;
+};
+
+export type AcademyCourseDetail = AcademyCourse & { lessons: AcademyArticle[]; seo_title: string; seo_description: string };
+
+export type Quiz = {
+  id: number;
+  title: string;
+  article: string;
+  pass_percent: number;
+  questions: { id: number; text: string; choose_many: boolean; options: { id: number; text: string }[] }[];
+};
+
+export type QuizResult = {
+  correct: number;
+  total: number;
+  percent: number;
+  passed: boolean;
+  pass_percent: number;
+  detail: { question: number; text: string; correct: boolean; explanation: string; chosen: string[]; answer: string[] }[];
+};
+
+// --- Market insights --------------------------------------------------------------
+
+export const RATE_TYPES = ["INDICATIVE", "EXECUTABLE", "REFERENCE"] as const;
+export type RateType = (typeof RATE_TYPES)[number];
+export type RateTypeInfo = { code: RateType; label: string; meaning: string };
+
+/** `average` and the rest are null whenever `status` isn't "ok". Never read a null as zero. */
+export type MarketPoint = {
+  date: string;
+  status: "ok" | "insufficient" | "no_data";
+  average: string | null;
+  median: string | null;
+  low: string | null;
+  high: string | null;
+  spread_pct: string | null;
+  spread_providers: number;
+  providers: number;
+  quotes: number;
+};
+
+export type MarketFigures = {
+  days_total: number;
+  days_ok: number;
+  days_insufficient: number;
+  days_no_data: number;
+  availability_pct: string | null;
+  period_average: string | null;
+  first: { date: string; average: string } | null;
+  last: { date: string; average: string } | null;
+  change_pct: string | null;
+  highest_daily_average: string | null;
+  lowest_daily_average: string | null;
+  average_spread_pct: string | null;
+  volatility_pct: string | null;
+  volatility_sample: number;
+  providers_min: number;
+  providers_max: number;
+  quotes: number;
+};
+
+export type MarketEnvelope = {
+  rate_type: RateTypeInfo;
+  period: { from: string; to: string };
+  minimum_providers: number;
+  freshness: { generated_at: string; latest_rate_at: string | null; up_to_date: boolean };
+};
+
+export type MarketPair = { pair: string; base: string; quote: string; rate_types: RateType[] };
+export type HistoricalRates = MarketEnvelope & { pair: string; summary: MarketFigures; series: MarketPoint[] };
+export type MarketSummary = MarketEnvelope & { pairs: { pair: string; summary: MarketFigures }[] };
+export type MarketRegion = { country: string; country_name: string; summary: MarketFigures };
+export type RegionalInsights = MarketEnvelope & { pair: string; regions: MarketRegion[] };
+export type MarketDispersion = {
+  days_ok: number;
+  days_total: number;
+  average_gap_pct: string | null;
+  widest_gap_pct: string | null;
+  latest: { date: string; low: string; median: string; high: string; providers: number } | null;
+};
+export type ProviderComparison = MarketEnvelope & { pair: string; comparison: MarketDispersion };
+
+export const REPORT_KINDS = ["DAILY", "WEEKLY", "PAIR", "COMPARISON", "REGIONAL", "RESEARCH"] as const;
+export type ReportKind = (typeof REPORT_KINDS)[number];
+
+export type MarketReport = {
+  slug: string;
+  kind: ReportKind;
+  title: string;
+  summary: string;
+  period_start: string;
+  period_end: string;
+  pairs: string[];
+  published_at: string;
+};
+
+export type MarketReportDetail = MarketReport & {
+  body: string;
+  figures: {
+    pair: string;
+    rate_class: RateType;
+    summary: MarketFigures;
+    series: MarketPoint[];
+    regions?: MarketRegion[];
+    dispersion?: MarketDispersion;
+  }[];
+  data_sources: string;
+  methodology: string;
+  methodology_version: string;
+  data_through: string | null;
+};
+
+export type MarketMethodology = {
+  version: string;
+  text: string;
+  minimum_providers: number;
+  minimum_volatility_points: number;
+  public_history_days: number;
+  rate_types: RateTypeInfo[];
+  not_published: string[];
+};

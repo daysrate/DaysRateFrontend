@@ -15,7 +15,7 @@ export function SiteFooter() {
           </p>
         </div>
         <div className="space-y-6">
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-4">
             {FOOTER_GROUPS.map((group) => (
               <div key={group.heading}>
                 <h2 className="font-semibold text-white">{group.heading}</h2>
