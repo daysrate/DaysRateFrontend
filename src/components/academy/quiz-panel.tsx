@@ -80,12 +80,13 @@ function QuizForm({ id }: { id: number }) {
                   type={q.choose_many ? "checkbox" : "radio"}
                   name={`q${q.id}`}
                   checked={chosen.includes(o.id)}
-                  onChange={(e) =>
-                    setAnswers({
-                      ...answers,
-                      [q.id]: !q.choose_many ? [o.id] : e.target.checked ? [...chosen, o.id] : chosen.filter((x) => x !== o.id),
-                    })
-                  }
+                  onChange={(e) => {
+                    const on = e.target.checked;
+                    setAnswers((all) => {
+                      const others = (all[q.id] ?? []).filter((x) => x !== o.id);
+                      return { ...all, [q.id]: !q.choose_many ? [o.id] : on ? [...others, o.id] : others };
+                    });
+                  }}
                   className="size-4 accent-brand-blue"
                 />
                 {o.text}
