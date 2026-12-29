@@ -21,7 +21,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const page = pageParam(raw.page);
   const data = await getMarketReports({ kind, page }).catch(() => null);
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6">
+    <div className="container-page space-y-6 py-8">
       <Breadcrumb items={[{ href: "/market-insights", label: "Market insights" }]} />
       <h1 className="text-3xl font-semibold tracking-tight text-navy sm:text-4xl">Market reports</h1>
       <FilterForm label="Filter reports" submit="Show" className="flex flex-wrap items-end gap-3">

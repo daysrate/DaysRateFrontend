@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { Markdown, parseBlocks } from "@/components/content/markdown";
+import { Markdown, parseBlocks, outline } from "@/components/content/markdown";
 import { recordProgress } from "@/lib/learning";
 import { renderWithQuery } from "@/test/render";
 import { API, server } from "@/test/server";
@@ -106,5 +106,17 @@ describe("QuizPanel", () => {
     await userEvent.click(screen.getByRole("button", { name: "Check answers" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("couldn't be checked");
     expect(screen.getByLabelText("One")).toBeChecked();
+  });
+});
+
+describe("outline", () => {
+  it("lists ## headings with anchors that match the rendered headings", () => {
+    const toc = outline("Intro\n\n## Three ways providers **charge**\n\n### Detail\n\n## A [worked](https://x.example) example");
+    expect(toc).toEqual([
+      { id: "h-three-ways-providers-charge", text: "Three ways providers charge" },
+      { id: "h-a-worked-example", text: "A worked example" },
+    ]);
+    render(<Markdown text="## Three ways providers **charge**" />);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveAttribute("id", "h-three-ways-providers-charge");
   });
 });

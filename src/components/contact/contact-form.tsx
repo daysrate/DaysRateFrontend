@@ -21,7 +21,12 @@ export const CONTACT_TOPICS = {
   rate_issue: "A rate or provider looks wrong",
   privacy: "Privacy request",
   press: "Press and partnerships",
+  business: "Business enquiry",
+  partnership: "Becoming a Days Rate partner",
+  data: "Data licensing enquiry",
 } as const;
+
+type TopicKey = keyof typeof CONTACT_TOPICS;
 
 export const contactSchema = z.object({
   name: z.string().trim().min(1, "Enter your name").max(100, "Use 100 characters or fewer"),
@@ -44,10 +49,10 @@ const FIELD_MAP: Record<string, Path<ContactValues>> = {
 
 const fieldClass = "h-12 bg-white px-3 text-base";
 
-export function ContactForm() {
+export function ContactForm({ topics, defaultTopic = "general" }: { topics?: TopicKey[]; defaultTopic?: TopicKey } = {}) {
   const form = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { name: "", email: "", topic: "general", message: "", website: "" },
+    defaultValues: { name: "", email: "", topic: defaultTopic, message: "", website: "" },
   });
   const { register, handleSubmit, formState, setError } = form;
   const errors = formState.errors;
@@ -110,7 +115,7 @@ export function ContactForm() {
 
       <Field id="topic" label="What is this about?" error={errors.topic?.message}>
         <NativeSelect id="topic" aria-invalid={!!errors.topic} {...register("topic")}>
-          {Object.entries(CONTACT_TOPICS).map(([value, label]) => (
+          {(Object.entries(CONTACT_TOPICS) as [TopicKey, string][]).filter(([value]) => !topics || topics.includes(value)).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>

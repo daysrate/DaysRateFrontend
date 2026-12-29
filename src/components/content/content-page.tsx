@@ -16,13 +16,13 @@ type ContentPageProps = {
 export function ContentPage({ title, intro, draft = false, toc, children }: ContentPageProps) {
   return (
     <>
-      <div className="border-b border-border bg-pale-blue/50">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-navy sm:text-4xl">{title}</h1>
-          {intro && <div className="mt-4 max-w-2xl text-lg leading-relaxed text-cool-grey">{intro}</div>}
+      <div className="bg-navy text-white">
+        <div className="container-page py-8 sm:py-10">
+          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+          {intro && <div className="mt-3 max-w-2xl text-base leading-relaxed text-white/75">{intro}</div>}
         </div>
       </div>
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_16rem] lg:py-14">
+      <div className="container-page grid gap-8 py-8 lg:grid-cols-[1fr_16rem] lg:py-10">
         <div>
           {draft && (
             <div role="note" className="mb-8 flex max-w-3xl gap-3 rounded-lg border border-gold-deep/30 bg-pale-gold p-4 text-sm text-ink">

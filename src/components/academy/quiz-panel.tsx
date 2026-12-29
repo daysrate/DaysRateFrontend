@@ -11,7 +11,7 @@ import type { AcademyArticleDetail, QuizResult } from "@/lib/api/types";
 export function QuizPanel({ quiz }: { quiz: NonNullable<AcademyArticleDetail["quiz"]> }) {
   const [open, setOpen] = useState(false);
   return (
-    <section aria-labelledby="quiz-title" className="max-w-3xl rounded-xl border border-border bg-white p-5 sm:p-6">
+    <section aria-labelledby="quiz-title" className="max-w-3xl rounded-xl border border-line bg-white p-5 sm:p-6">
       <h2 id="quiz-title" className="text-xl font-semibold text-navy">
         {quiz.title}
       </h2>

@@ -10,7 +10,7 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 };
-Element.prototype.scrollIntoView ??= function () {};
+if (typeof Element !== "undefined") Element.prototype.scrollIntoView ??= function () {};
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {

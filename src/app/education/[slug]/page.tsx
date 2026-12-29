@@ -7,7 +7,7 @@ import { Download, ExternalLink, PlayCircle } from "lucide-react";
 
 import { LessonProgress, SaveButton } from "@/components/academy/learning";
 import { QuizPanel } from "@/components/academy/quiz-panel";
-import { Markdown } from "@/components/content/markdown";
+import { Markdown, outline } from "@/components/content/markdown";
 import { Breadcrumb } from "@/components/content/page-parts";
 import { CONTENT_TYPE_LABELS } from "@/lib/academy-labels";
 import { ApiError } from "@/lib/api/client";
@@ -43,21 +43,24 @@ export default async function ArticlePage({ params }: Props) {
   const article = await load((await params).slug);
   const reviewed = formatDate(article.updated_at);
   const published = formatDate(article.published_at);
+  const sections = outline(article.body);
 
   return (
-    <article className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6">
+    <article className="container-page grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="min-w-0 space-y-8">
       <header className="max-w-3xl space-y-4">
         <Breadcrumb
           items={[
-            { href: "/education", label: "Academy" },
+            { href: "/education", label: "Learn" },
             { href: `/education?category=${article.category.slug}`, label: article.category.name },
           ]}
         />
+        <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue">{CONTENT_TYPE_LABELS[article.content_type]}</p>
         <h1 className="text-3xl font-semibold tracking-tight text-navy sm:text-4xl">{article.title}</h1>
         <p className="text-lg text-cool-grey">{article.summary}</p>
         <p className="text-sm text-cool-grey">
-          {CONTENT_TYPE_LABELS[article.content_type]} · {article.reading_minutes} min read
-          {article.byline && ` · By ${article.byline}`} · {published}
+          {article.byline && `${article.byline} · `}
+          {article.reading_minutes} min read · {published}
           {reviewed !== published && ` (updated ${reviewed})`}
         </p>
         <SaveButton href={`/education/${article.slug}`} title={article.title} />
@@ -118,6 +121,33 @@ export default async function ArticlePage({ params }: Props) {
         )}
         <p className="text-sm text-cool-grey">Educational information, not financial advice. Rates and fees change, so compare before you exchange.</p>
       </footer>
+      </div>
+
+      <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        {sections.length > 1 && (
+          <nav aria-labelledby="toc" className="rounded-xl border border-line bg-white p-4">
+            <h2 id="toc" className="text-xs font-semibold uppercase tracking-wide text-cool-grey">
+              On this page
+            </h2>
+            <ol className="mt-3 space-y-2 text-sm">
+              {sections.map((sec) => (
+                <li key={sec.id}>
+                  <a href={`#${sec.id}`} className="text-ink hover:text-brand-blue">
+                    {sec.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <div className="rounded-xl bg-navy p-4 text-white">
+          <p className="font-semibold">Try it with your own amount</p>
+          <p className="mt-1 text-sm text-white/70">We do this sum for every provider, after every fee.</p>
+          <Link href="/compare" className="mt-3 inline-block rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-navy hover:bg-gold-deep">
+            Compare rates
+          </Link>
+        </div>
+      </aside>
     </article>
   );
 }

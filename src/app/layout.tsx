@@ -3,7 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { PublicOnly } from "@/components/layout/public-only";
 import { SiteHeader } from "@/components/layout/site-header";
+import { FloatingTutorial } from "@/components/tutorial/floating-tutorial";
 import "./globals.css";
 
 const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
@@ -19,7 +21,9 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Days Rate", type: "website" },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+// `ticker` is the @ticker slot: the market strip above the header on the
+// home page, nothing anywhere else.
+export default function RootLayout({ children, ticker }: Readonly<{ children: React.ReactNode; ticker: React.ReactNode }>) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="flex min-h-dvh flex-col bg-white antialiased">
@@ -30,11 +34,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <Providers>
+          {ticker}
           <SiteHeader />
           <main id="main" className="flex-1">
             {children}
           </main>
-          <SiteFooter />
+          <PublicOnly>
+            <SiteFooter />
+            <FloatingTutorial />
+          </PublicOnly>
         </Providers>
       </body>
     </html>

@@ -5,12 +5,16 @@ import { AlertTriangle } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export function PageHero({ title, children }: { title: string; children?: React.ReactNode }) {
+export function PageHero({ title, eyebrow, children, actions }: { title: string; eyebrow?: string; children?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="border-b border-border bg-pale-blue/50">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14">
-        <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-navy sm:text-4xl">{title}</h1>
-        {children && <div className="mt-4 max-w-2xl text-lg text-cool-grey">{children}</div>}
+    <div className="bg-navy text-white">
+      <div className="container-page flex flex-wrap items-end justify-between gap-6 py-8 sm:py-10">
+        <div className="min-w-0">
+          {eyebrow && <p className="text-xs font-semibold uppercase tracking-wider text-gold">{eyebrow}</p>}
+          <h1 className="mt-1 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+          {children && <div className="mt-3 max-w-2xl text-base leading-relaxed text-white/75">{children}</div>}
+        </div>
+        {actions && <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>}
       </div>
     </div>
   );
@@ -31,9 +35,11 @@ export function Notice({
   return (
     <div
       role={failed ? "alert" : "status"}
-      className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-white px-6 py-12 text-center"
+      className="flex flex-col items-center gap-3 rounded-xl border border-line bg-white px-6 py-12 text-center"
     >
-      <Icon className={cn("size-8", failed ? "text-gold-deep" : "text-cool-grey")} aria-hidden="true" />
+      <span className={cn("flex size-11 items-center justify-center rounded-full", failed ? "bg-pale-gold text-gold-deep" : "bg-surface text-navy")}>
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
       <h2 className="text-lg font-semibold text-navy">{title}</h2>
       {children && <div className="max-w-lg text-sm text-cool-grey">{children}</div>}
     </div>

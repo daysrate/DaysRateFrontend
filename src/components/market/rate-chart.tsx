@@ -11,7 +11,18 @@ const STATUS_TEXT = { insufficient: "Too few providers to show an average", no_d
 const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 /** Daily averages. The line breaks where a day can't be published. */
-export function RateChart({ series, label, reference = false }: { series: MarketPoint[]; label: string; reference?: boolean }) {
+export function RateChart({
+  series,
+  label,
+  reference = false,
+  variant = "band",
+}: {
+  series: MarketPoint[];
+  label: string;
+  reference?: boolean;
+  /** "band": lowest-to-highest shading. "best": a line for the highest provider rate each day. */
+  variant?: "band" | "best";
+}) {
   const rows = chartRows(series);
   const last = rows.findLastIndex((r) => r.average !== null);
 
@@ -19,14 +30,22 @@ export function RateChart({ series, label, reference = false }: { series: Market
     <figure className="space-y-3">
       {!reference && (
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-cool-grey">
+          {variant === "best" && (
+            <li className="flex items-center gap-2">
+              <span className="h-0.5 w-5 bg-gold-deep" aria-hidden="true" />
+              Best provider rate
+            </li>
+          )}
           <li className="flex items-center gap-2">
             <span className="h-0.5 w-5 bg-brand-blue" aria-hidden="true" />
-            Average
+            Average of providers
           </li>
-          <li className="flex items-center gap-2">
-            <span className="h-3 w-5 bg-brand-blue/15" aria-hidden="true" />
-            Lowest to highest provider
-          </li>
+          {variant === "band" && (
+            <li className="flex items-center gap-2">
+              <span className="h-3 w-5 bg-brand-blue/15" aria-hidden="true" />
+              Lowest to highest provider
+            </li>
+          )}
         </ul>
       )}
       <div className="h-72 w-full" role="img" aria-label={`${label}. The same figures are in the table below.`}>
@@ -50,7 +69,10 @@ export function RateChart({ series, label, reference = false }: { series: Market
               axisLine={false}
             />
             <Tooltip content={<PointTooltip />} cursor={{ stroke: "var(--dr-grey)", strokeWidth: 1 }} isAnimationActive={false} />
-            {!reference && <Area dataKey="band" stroke="none" fill="var(--dr-blue)" fillOpacity={0.12} connectNulls={false} isAnimationActive={false} activeDot={false} />}
+            {!reference && variant === "best" && (
+              <Line dataKey="high" stroke="var(--dr-gold-deep)" strokeWidth={2} connectNulls={false} isAnimationActive={false} dot={false} activeDot={{ r: 4 }} />
+            )}
+            {!reference && variant === "band" && <Area dataKey="band" stroke="none" fill="var(--dr-blue)" fillOpacity={0.12} connectNulls={false} isAnimationActive={false} activeDot={false} />}
             <Line
               dataKey="average"
               stroke="var(--dr-blue)"

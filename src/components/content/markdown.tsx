@@ -11,7 +11,11 @@ export function Markdown({ text }: { text: string }) {
       {parseBlocks(text).map((block, i) => {
         switch (block.kind) {
           case "h2":
-            return <h2 key={i}>{inline(block.text)}</h2>;
+            return (
+              <h2 key={i} id={headingId(block.text)} className="scroll-mt-24">
+                {inline(block.text)}
+              </h2>
+            );
           case "h3":
             return <h3 key={i}>{inline(block.text)}</h3>;
           case "ul":
@@ -31,6 +35,26 @@ export function Markdown({ text }: { text: string }) {
       })}
     </div>
   );
+}
+
+/** A stable anchor for a ## heading, shared with the "On this page" list. */
+export function headingId(text: string): string {
+  return (
+    "h-" +
+    text
+      .replace(/\[([^\]]+)\]\([^)]*\)|\*+/g, "$1")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 60)
+  );
+}
+
+/** The ## headings of a body, in order, for a table of contents. */
+export function outline(text: string): { id: string; text: string }[] {
+  return parseBlocks(text)
+    .filter((b): b is { kind: "h2"; text: string } => b.kind === "h2")
+    .map((b) => ({ id: headingId(b.text), text: b.text.replace(/\[([^\]]+)\]\([^)]*\)|\*+/g, "$1") }));
 }
 
 type Block = { kind: "p" | "h2" | "h3"; text: string } | { kind: "ul" | "ol"; items: string[] };

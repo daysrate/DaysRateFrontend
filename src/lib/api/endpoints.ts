@@ -36,9 +36,12 @@ export const getCurrencies = () => apiFetch<Currency[]>("currencies", REFERENCE_
 export const getCurrencyPairs = () => apiFetch<CurrencyPair[]>("currency-pairs", REFERENCE_DATA);
 export const getCountries = () => apiFetch<Country[]>("countries", REFERENCE_DATA);
 
-/** Latest CURRENT quotation per source for one pair. */
-export const getCurrentRates = (pair: string) =>
-  apiFetch<Quotation[]>(`rates/current?pair=${encodeURIComponent(pair)}`, { next: { revalidate: 60 } });
+/** Latest CURRENT quotation per source for one pair, optionally only one type of provider. */
+export const getCurrentRates = (pair: string, institutionType?: string) =>
+  apiFetch<Quotation[]>(
+    `rates/current?pair=${encodeURIComponent(pair)}${institutionType ? `&institution_type=${encodeURIComponent(institutionType)}` : ""}`,
+    { next: { revalidate: 60 } },
+  );
 
 /** Persisted search — every call is a new, timestamped comparison. */
 export const searchComparison = (request: ComparisonRequest) =>
@@ -139,7 +142,7 @@ export const checkQuiz = (id: number, answers: Record<number, number[]>) =>
 /** Daily figures; each response says when its newest rate arrived. */
 const MARKET = { next: { revalidate: 300 } };
 
-export type MarketQuery = { pair?: string; rate_type?: string; from?: string; to?: string };
+export type MarketQuery = { pair?: string; rate_type?: string; from?: string; to?: string; institution_type?: string };
 
 export const getMarketPairs = () => apiFetch<MarketPair[]>("market-intelligence/pairs", MARKET);
 export const getHistoricalRates = (q: MarketQuery) => apiFetch<HistoricalRates>(withQuery("market-intelligence/historical-rates", q), MARKET);
@@ -153,3 +156,6 @@ export const getMarketReports = (q: { kind?: string; pair?: string; page?: numbe
   apiFetch<Paginated<MarketReport>>(withQuery("market-intelligence/reports", q), MARKET);
 export const getMarketReport = (slug: string) =>
   apiFetch<MarketReportDetail>(`market-intelligence/reports/${encodeURIComponent(slug)}`, MARKET);
+
+export type DataProductListing = { code: string; name: string; description: string; kind: string };
+export const getDataCatalogue = () => apiFetch<DataProductListing[]>("data-products", { next: { revalidate: 300 } });

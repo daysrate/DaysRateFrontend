@@ -66,6 +66,7 @@ export function FxCalculator({ currencies, pairs, countries, initial, layout = "
     },
   });
 
+
   const swap = () => {
     const { from, to } = getValues();
     setValue("from", to, { shouldValidate: true });

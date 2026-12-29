@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useTransition } from "react";
 import { Search, X } from "lucide-react";
@@ -8,6 +9,8 @@ import { NativeSelect } from "@/components/calculator/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { DirectoryFilters as Options } from "@/lib/api/types";
+import { directoryHref } from "@/lib/directory-params";
+import { cn } from "@/lib/utils";
 
 export type DirectoryParams = { search: string; country: string; type: string; currency: string };
 
@@ -15,7 +18,7 @@ export type DirectoryParams = { search: string; country: string; type: string; c
  * A plain GET form, so filtering works before (or without) JavaScript.
  * With JavaScript, select changes apply immediately.
  */
-export function DirectoryFilters({ options, current }: { options: Options; current: DirectoryParams }) {
+export function DirectoryFilters({ options, current, total }: { options: Options; current: DirectoryParams; total?: number | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const formRef = useRef<HTMLFormElement>(null);
@@ -36,6 +39,7 @@ export function DirectoryFilters({ options, current }: { options: Options; curre
   const active = Object.values(current).some(Boolean);
 
   return (
+    <div className="space-y-3">
     <form
       ref={formRef}
       method="get"
@@ -46,8 +50,9 @@ export function DirectoryFilters({ options, current }: { options: Options; curre
         e.preventDefault();
         apply();
       }}
-      className="grid gap-3 rounded-xl border border-border bg-white p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end"
+      className="grid gap-3 rounded-xl border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto] lg:items-end"
     >
+      <input type="hidden" name="type" value={current.type} />
       <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
         <label htmlFor="search" className="text-sm font-medium text-ink">
           Search by name
@@ -57,13 +62,6 @@ export function DirectoryFilters({ options, current }: { options: Options; curre
           <Input key={current.search} id="search" name="search" type="search" defaultValue={current.search} maxLength={100} className="h-12 bg-white pl-9 text-base" />
         </div>
       </div>
-      <FilterSelect id="type" label="Type" value={current.type} onChange={apply} empty="All types">
-        {options.types.map((t) => (
-          <option key={t.value} value={t.value}>
-            {t.label}
-          </option>
-        ))}
-      </FilterSelect>
       <FilterSelect id="country" label="Country" value={current.country} onChange={apply} empty="All countries">
         {options.countries.map((c) => (
           <option key={c.iso_code} value={c.iso_code}>
@@ -99,6 +97,25 @@ export function DirectoryFilters({ options, current }: { options: Options; curre
         )}
       </div>
     </form>
+    {options.types.length > 1 && (
+      <nav aria-label="Provider type" className="no-scrollbar flex gap-2 overflow-x-auto">
+        {[{ value: "", label: total != null && !current.type ? `All ${total}` : "All" }, ...options.types].map((t) => (
+          <Link
+            key={t.value || "all"}
+            href={directoryHref({ ...current, type: t.value })}
+            scroll={false}
+            aria-current={current.type === t.value ? "page" : undefined}
+            className={cn(
+              "whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium",
+              current.type === t.value ? "border-navy bg-navy text-white" : "border-line bg-white text-ink hover:border-brand-blue",
+            )}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+    )}
+    </div>
   );
 }
 

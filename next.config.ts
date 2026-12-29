@@ -21,6 +21,10 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // A self-contained server for the container image (see Dockerfile).
+  output: "standalone",
+  // Lets a build run beside a running dev server without overwriting its .next folder.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   async rewrites() {
     // Django routes end in "/"; Next strips trailing slashes, so add it back

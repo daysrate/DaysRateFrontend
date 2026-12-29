@@ -14,6 +14,11 @@
   --color-cool-grey: var(--dr-grey);
   --color-pale-blue: var(--dr-pale-blue);
   --color-pale-gold: var(--dr-pale-gold);
+  --color-surface: var(--dr-surface);
+  --color-line: var(--dr-line);
+  --color-navy-2: var(--dr-navy-2);
+  --color-gain: var(--dr-gain);
+  --color-loss: var(--dr-loss);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -68,6 +73,12 @@
   --dr-grey: #617187;
   --dr-pale-blue: #eaf4ff;
   --dr-pale-gold: #fff7e1;
+  /* Exchange-desk surfaces (UI redesign, Dec 2026). */
+  --dr-surface: #f4f6fa;
+  --dr-line: #dde3ec;
+  --dr-navy-2: #0d2a55;
+  --dr-gain: #0a7a4b;
+  --dr-loss: #b42318;
 
   --background: #ffffff;
   --foreground: var(--dr-ink);
@@ -118,8 +129,26 @@
 @layer utilities {
   /* Figures in tables and cards line up column-wise. */
   .figures {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
   }
+  /* Hide a scrollbar on horizontally scrolling strips (ticker, chips). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The site's side margins, defined once: 16px on phones, 24px on tablets,
+   32px from 1024px up. `container-page` is the standard 1280px column;
+   `page-x` gives the same margins to a column of another width. */
+@utility page-x {
+  @apply px-4 sm:px-6 lg:px-8;
+}
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
 }
 
 /* Long-form content (about, legal). Kept small and explicit rather than

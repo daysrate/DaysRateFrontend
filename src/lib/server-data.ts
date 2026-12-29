@@ -1,7 +1,8 @@
 import "server-only";
 
-import { getCountries, getCurrencies, getCurrencyPairs, getCurrentRates } from "./api/endpoints";
+import { getCountries, getCurrencies, getCurrencyPairs, getCurrentRates, getHistoricalRates } from "./api/endpoints";
 import type { Country, Currency, CurrencyPair, Quotation } from "./api/types";
+import { bestRate, dayOverDay } from "./market-figures";
 
 export type CalculatorData = {
   currencies: Currency[] | null;
@@ -19,7 +20,7 @@ export async function loadCalculatorData(): Promise<CalculatorData> {
   };
 }
 
-export type TickerItem = { pair: string; quotation: Quotation | null };
+export type TickerItem = { pair: string; best: { rate: string; quote: Quotation } | null; change: string | null };
 
 export function tickerPairs(): string[] {
   return (process.env.NEXT_PUBLIC_TICKER_PAIRS ?? "USD/NGN,GBP/NGN,EUR/NGN,USD/EUR,GBP/USD")
@@ -28,14 +29,20 @@ export function tickerPairs(): string[] {
     .filter((p) => /^[A-Z]{3}\/[A-Z]{3}$/.test(p));
 }
 
-/** Most recent CURRENT quotation per pair; null when there is none. */
+/** Best current provider rate per pair, and the daily average's move since the day before. */
 export async function loadTicker(): Promise<TickerItem[]> {
   const pairs = tickerPairs();
-  const results = await Promise.allSettled(pairs.map((pair) => getCurrentRates(pair)));
+  const [current, history] = await Promise.all([
+    Promise.allSettled(pairs.map((pair) => getCurrentRates(pair))),
+    Promise.allSettled(pairs.map((pair) => getHistoricalRates({ pair }))),
+  ]);
   return pairs.map((pair, i) => {
-    const r = results[i];
-    if (r.status !== "fulfilled" || r.value.length === 0) return { pair, quotation: null };
-    const latest = [...r.value].sort((a, b) => b.rate_timestamp.localeCompare(a.rate_timestamp))[0];
-    return { pair, quotation: latest };
+    const c = current[i];
+    const h = history[i];
+    return {
+      pair,
+      best: c.status === "fulfilled" ? bestRate(c.value) : null,
+      change: h.status === "fulfilled" ? (dayOverDay(h.value.series)?.pct ?? null) : null,
+    };
   });
 }

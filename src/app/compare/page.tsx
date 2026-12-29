@@ -27,28 +27,31 @@ export default async function ComparePage({ searchParams }: { searchParams: Sear
   const calculator = await loadCalculatorData();
 
   return (
-    <div className="bg-muted/50">
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-        <section aria-label="Modify search" className="rounded-xl border border-border bg-white p-4 sm:p-5">
-          {calculator.currencies ? (
-            <FxCalculator
-              key={JSON.stringify(search)}
-              currencies={calculator.currencies}
-              pairs={calculator.pairs}
-              countries={calculator.countries}
-              initial={search ?? defaultSearch()}
-              layout="bar"
-              submitLabel={search ? "Update comparison" : "Compare rates"}
-            />
-          ) : (
-            <CalculatorUnavailable />
-          )}
+    <div className="bg-surface">
+      <div className="bg-navy">
+        <section aria-label="Modify search" className="container-page py-5">
+          <div className="rounded-xl bg-white p-4 sm:p-5">
+            {calculator.currencies ? (
+              <FxCalculator
+                key={JSON.stringify(search)}
+                currencies={calculator.currencies}
+                pairs={calculator.pairs}
+                countries={calculator.countries}
+                initial={search ?? defaultSearch()}
+                layout="bar"
+                submitLabel={search ? "Update comparison" : "Compare rates"}
+              />
+            ) : (
+              <CalculatorUnavailable />
+            )}
+          </div>
         </section>
-
+      </div>
+      <div className="container-page space-y-6 py-8">
         {search ? (
           <ComparisonResults search={search} />
         ) : (
-          <p className="rounded-xl border border-dashed border-border bg-white p-8 text-center text-cool-grey">
+          <p className="rounded-xl border border-line bg-white p-8 text-center text-cool-grey">
             Enter an amount and two currencies above to compare providers.
           </p>
         )}

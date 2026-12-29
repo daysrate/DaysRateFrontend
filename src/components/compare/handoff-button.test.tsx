@@ -34,11 +34,25 @@ function setup(destination: string, status = 201, body?: unknown) {
 }
 
 describe("HandoffButton", () => {
+  it("shows the hand-off screen first and records nothing until Continue", async () => {
+    const user = userEvent.setup();
+    let called = false;
+    server.use(http.post(`${API}/handoffs`, () => { called = true; return HttpResponse.json({}, { status: 500 }); }));
+    renderWithQuery(<HandoffButton resultId={1} rank={1} providerName="Alpha BDC" netPayout="1492500.00" receiveCurrency="NGN" indicative />);
+    await user.click(screen.getByRole("button", { name: /go to alpha bdc/i }));
+    expect(await screen.findByRole("heading", { name: "Continue to Alpha BDC" })).toBeInTheDocument();
+    expect(screen.getByText("1,492,500.00 NGN")).toBeInTheDocument();
+    expect(screen.getByText(/Days Rate never sees or holds it/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back to results" }));
+    expect(called).toBe(false);
+  });
+
   it("sends only ids and the channel, then goes through the same-origin redirect link", async () => {
     const user = userEvent.setup();
     const dest = `https://provider.example/fx?utm_source=daysrate&dr_click=${CLICK}`;
     const { navigate, requestBody } = setup(dest);
     await user.click(screen.getByRole("button", { name: /go to alpha bdc/i }));
+    await user.click(await screen.findByRole("button", { name: "Continue to Alpha BDC" }));
 
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(`${window.location.origin}/backend/handoffs/${CLICK}/redirect`),
@@ -57,6 +71,7 @@ describe("HandoffButton", () => {
     );
     renderWithQuery(<HandoffButton resultId={7} rank={1} providerName="Alpha BDC" campaign="spring-fx" />);
     await user.click(screen.getByRole("button", { name: /go to alpha bdc/i }));
+    await user.click(await screen.findByRole("button", { name: "Continue to Alpha BDC" }));
     await waitFor(() => expect(body).toEqual({ comparison_result: 7, channel: "WEB", campaign: "spring-fx" }));
   });
 
@@ -71,6 +86,7 @@ describe("HandoffButton", () => {
       opens_provider_app: false,
     });
     await user.click(screen.getByRole("button", { name: /go to alpha bdc/i }));
+    await user.click(await screen.findByRole("button", { name: "Continue to Alpha BDC" }));
     expect(await screen.findByText("This provider has no secure website on record.")).toBeInTheDocument();
     expect(navigate).not.toHaveBeenCalled();
   });
@@ -79,6 +95,7 @@ describe("HandoffButton", () => {
     const user = userEvent.setup();
     const { navigate } = setup("javascript:alert(1)");
     await user.click(screen.getByRole("button", { name: /go to alpha bdc/i }));
+    await user.click(await screen.findByRole("button", { name: "Continue to Alpha BDC" }));
 
     expect(await screen.findByText("This provider has no secure website on record.")).toBeInTheDocument();
     expect(navigate).not.toHaveBeenCalled();
@@ -88,6 +105,7 @@ describe("HandoffButton", () => {
     const user = userEvent.setup();
     const { navigate, onExpired } = setup("", 409, { code: "quote_expired", detail: "no longer current" });
     await user.click(screen.getByRole("button", { name: /go to alpha bdc/i }));
+    await user.click(await screen.findByRole("button", { name: "Continue to Alpha BDC" }));
 
     expect(await screen.findByText("This quotation has expired. Refresh to see current rates.")).toBeInTheDocument();
     expect(onExpired).toHaveBeenCalled();
@@ -98,6 +116,7 @@ describe("HandoffButton", () => {
     const user = userEvent.setup();
     setup("", 500, { detail: "boom" });
     await user.click(screen.getByRole("button", { name: /go to alpha bdc/i }));
+    await user.click(await screen.findByRole("button", { name: "Continue to Alpha BDC" }));
     expect(await screen.findByText("We couldn't open this provider right now. Please try again.")).toBeInTheDocument();
   });
 });
