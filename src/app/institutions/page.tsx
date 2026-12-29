@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, SearchX } from "lucide-react";
 
 import { DirectoryFilters, type DirectoryParams } from "@/components/institutions/directory-filters";
+import { PageHero } from "@/components/content/page-parts";
 import { InstitutionCard } from "@/components/institutions/institution-card";
 import { buttonVariants } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
@@ -12,7 +13,7 @@ import { directoryHref, parseDirectoryParams } from "@/lib/directory-params";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Verified institutions",
+  title: "Verified providers",
   description: "Banks, bureaux de change and money transfer providers verified by Days Rate's compliance team.",
 };
 
@@ -25,31 +26,37 @@ export default async function InstitutionsPage({ searchParams }: { searchParams:
   const { page, ...filters } = parseDirectoryParams(await searchParams);
   const filtered = Object.values(filters).some(Boolean);
 
-  const [listResult, optionsResult] = await Promise.allSettled([
-    getDirectory({ ...filters, page }),
-    getDirectoryFilters(),
-  ]);
+  const [listResult, optionsResult] = await Promise.allSettled([getDirectory({ ...filters, page }), getDirectoryFilters()]);
   const options = optionsResult.status === "fulfilled" ? optionsResult.value : EMPTY_OPTIONS;
 
   return (
     <>
-      <div className="border-b border-border bg-pale-blue/50">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14">
-          <h1 className="text-3xl font-semibold tracking-tight text-navy sm:text-4xl">Verified institutions</h1>
-          <p className="mt-4 max-w-2xl text-lg text-cool-grey">
-            Every institution listed here has had its registration and regulatory credentials reviewed by our compliance team
-            before publishing rates on Days Rate.
-          </p>
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-        <DirectoryFilters options={options} current={filters} />
-        <Results result={listResult} page={page} filters={filters} filtered={filtered} />
-        <p className="text-xs leading-relaxed text-cool-grey">
-          Verification confirms what an institution has shown us. It is not an endorsement, and Days Rate is not responsible
-          for the services an institution provides.
+      <PageHero eyebrow="Providers" title="Verified providers">
+        <p>
+          Every provider here is licensed for the services it offers, checked by our compliance team before its rates go live. We list them; we
+          don&apos;t hold accounts with them on your behalf.
         </p>
+      </PageHero>
+
+      <div className="bg-surface">
+        <div className="container-page space-y-6 py-8">
+          <DirectoryFilters options={options} current={filters} total={listResult.status === "fulfilled" ? listResult.value.count : null} />
+          <Results result={listResult} page={page} filters={filters} filtered={filtered} />
+          <section aria-labelledby="listing-heading" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white px-5 py-4">
+            <div className="max-w-2xl">
+              <h2 id="listing-heading" className="font-semibold text-navy">
+                How a provider gets listed
+              </h2>
+              <p className="mt-1 text-sm text-cool-grey">
+                Licence and company documents are checked, then rates are published under the Verified badge. A paid placement is labelled and never
+                changes the ranking. Verification confirms what a provider has shown us; it is not an endorsement.
+              </p>
+            </div>
+            <Link href="/for-institutions" className="text-sm font-semibold text-brand-blue hover:text-navy">
+              How listing works →
+            </Link>
+          </section>
+        </div>
       </div>
     </>
   );
@@ -71,7 +78,7 @@ function Results({
     const outOfRange = result.reason instanceof ApiError && result.reason.status === 404 && page > 1;
     if (!outOfRange) {
       return (
-        <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-white px-6 py-12 text-center">
+        <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-line bg-white px-6 py-12 text-center">
           <AlertTriangle className="size-8 text-gold-deep" aria-hidden="true" />
           <h2 className="text-lg font-semibold text-navy">The directory is temporarily unavailable</h2>
           <p className="text-sm text-cool-grey">Please try again in a moment.</p>
@@ -83,7 +90,7 @@ function Results({
   const data = result.status === "fulfilled" ? result.value : null;
   if (!data || data.results.length === 0) {
     return (
-      <div role="status" className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-white px-6 py-12 text-center">
+      <div role="status" className="flex flex-col items-center gap-3 rounded-xl border border-line bg-white px-6 py-12 text-center">
         <SearchX className="size-8 text-cool-grey" aria-hidden="true" />
         <h2 className="text-lg font-semibold text-navy">{filtered ? "No institutions match your search" : "No institutions listed yet"}</h2>
         {filtered && (

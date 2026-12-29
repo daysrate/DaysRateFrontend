@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeftRight, Building2 } from "lucide-react";
 
 import { ContactForm } from "@/components/contact/contact-form";
+import { PageHero } from "@/components/content/page-parts";
 
 export const metadata: Metadata = {
   title: "Contact us",
@@ -14,16 +15,11 @@ export default function ContactPage() {
 
   return (
     <>
-      <div className="border-b border-border bg-pale-blue/50">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-          <h1 className="text-3xl font-semibold tracking-tight text-navy sm:text-4xl">Contact us</h1>
-          <p className="mt-4 max-w-2xl text-lg text-cool-grey">
-            Questions about Days Rate, listing your institution, or a rate that looks wrong? Send us a message.
-          </p>
-        </div>
-      </div>
+      <PageHero title="Contact us">
+        <p>Questions about Days Rate, listing your institution, or a rate that looks wrong? Send us a message.</p>
+      </PageHero>
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_20rem] lg:py-14">
+      <div className="container-page grid gap-8 py-8 lg:grid-cols-[1fr_20rem] lg:py-10">
         <ContactForm />
 
         <aside className="space-y-4">

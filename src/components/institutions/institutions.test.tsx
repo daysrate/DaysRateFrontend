@@ -47,13 +47,25 @@ describe("InstitutionCard", () => {
     render(<InstitutionCard institution={institution} />);
     expect(screen.getByRole("link", { name: "Alpha FX" })).toHaveAttribute("href", "/institutions/alpha-fx");
     expect(screen.getByText("Verified")).toBeInTheDocument();
-    expect(screen.getByText("1 verified branch")).toBeInTheDocument();
+    expect(screen.getByText(/1 verified branch/)).toBeInTheDocument();
     expect(screen.getByText("+2 more")).toBeInTheDocument();
+  });
+
+  it("shows the current-rate summary the directory returns", () => {
+    const updated = new Date(Date.now() - 4 * 60_000).toISOString();
+    render(
+      <InstitutionCard
+        institution={{ ...institution, current_pairs: 3, rates_updated_at: updated, delivery_methods: [{ value: "BRANCH", label: "Physical counter" }] }}
+      />,
+    );
+    expect(screen.getByText("Pairs with a current rate").nextElementSibling).toHaveTextContent("3");
+    expect(screen.getByText("4 minutes ago")).toBeInTheDocument();
+    expect(screen.getByText("Physical counter")).toBeInTheDocument();
   });
 
   it("says when there are no branches", () => {
     render(<InstitutionCard institution={{ ...institution, branch_count: 0 }} />);
-    expect(screen.getByText("No listed branches")).toBeInTheDocument();
+    expect(screen.getByText(/No listed branches/)).toBeInTheDocument();
   });
 });
 
@@ -147,7 +159,7 @@ describe("DirectoryFilters", () => {
     const user = userEvent.setup();
     const { rerender } = render(<DirectoryFilters options={options} current={empty} />);
     expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
-    rerender(<DirectoryFilters options={options} current={{ ...empty, type: "BANK" }} />);
+    rerender(<DirectoryFilters options={options} current={{ ...empty, country: "NG" }} />);
     await user.click(screen.getByRole("button", { name: "Clear" }));
     expect(push).toHaveBeenCalledWith("/institutions", { scroll: false });
   });

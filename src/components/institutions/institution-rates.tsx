@@ -6,13 +6,19 @@ import { ArrowRight, Clock } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { useNow } from "@/hooks/use-now";
 import type { DirectoryRate } from "@/lib/api/types";
-import { formatAge, formatDateTime, formatRate } from "@/lib/format";
+import { formatAge, formatDateTime, formatDecimal, formatRate, subtractDecimal } from "@/lib/format";
 import { DELIVERY_METHOD_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 // Small screens: hide the header row and print each cell's label above it.
 const CELL =
   "px-4 py-3 max-sm:p-0 max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-cool-grey max-sm:before:no-underline max-sm:before:content-[attr(data-label)]";
+
+/** Fixed fee plus the percentage fee on a 1,000 transfer, exactly. */
+export function feeOn1000(rate: Pick<DirectoryRate, "fixed_fee" | "variable_fee_bps">): string | null {
+  const bps = rate.variable_fee_bps ?? 0;
+  return subtractDecimal(rate.fixed_fee || "0", `-${Math.floor(bps / 10)}.${bps % 10}`);
+}
 
 export const isRateExpired = (rate: DirectoryRate, now: number) => new Date(rate.valid_until).getTime() <= now;
 
@@ -25,7 +31,7 @@ export function InstitutionRates({ rates, institutionName }: { rates: DirectoryR
 
   if (rates.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-border bg-white p-6 text-sm text-cool-grey">
+      <p className="rounded-xl border border-line bg-white p-6 text-sm text-cool-grey">
         {institutionName} has no current rates published right now. Rates older than their validity period are not shown.
       </p>
     );
@@ -36,7 +42,7 @@ export function InstitutionRates({ rates, institutionName }: { rates: DirectoryR
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-border bg-white">
+      <div className="rounded-xl border border-line bg-white">
         {/* Below sm each row reflows into a labelled card, so freshness is never scrolled out of view. */}
         <table className="w-full text-sm max-sm:block">
           <caption className="sr-only">Current rates published by {institutionName}</caption>
@@ -48,6 +54,10 @@ export function InstitutionRates({ rates, institutionName }: { rates: DirectoryR
               </th>
               <th scope="col" className="px-4 py-3 text-right font-medium">
                 Sell <span className="sr-only">(you pay them, per 1 unit of the first currency)</span>
+              </th>
+              <th scope="col" className="px-4 py-3 text-right font-medium">
+                Fee <span className="sr-only">on a transfer of 1,000 of the first currency</span>
+                <span aria-hidden="true" className="block text-[10px] font-normal">on 1,000</span>
               </th>
               <th scope="col" className="px-4 py-3 font-medium">Where</th>
               <th scope="col" className="px-4 py-3 font-medium">Freshness</th>
@@ -71,6 +81,12 @@ export function InstitutionRates({ rates, institutionName }: { rates: DirectoryR
                   </th>
                   <td data-label="Buy" className={cn(CELL, "figures text-right max-sm:text-left", expired && "line-through")}>{rate.buy_rate ? formatRate(rate.buy_rate) : "—"}</td>
                   <td data-label="Sell" className={cn(CELL, "figures text-right max-sm:text-left", expired && "line-through")}>{rate.sell_rate ? formatRate(rate.sell_rate) : "—"}</td>
+                  <td data-label="Fee on 1,000" className={cn(CELL, "figures text-right max-sm:text-left")}>
+                    {(() => {
+                      const fee = feeOn1000(rate);
+                      return fee ? `${formatDecimal(fee, 2)} ${rate.pair.split("/")[0]}` : "—";
+                    })()}
+                  </td>
                   <td data-label="Where" className={CELL}>
                     {rate.branch ?? "All branches"}
                     <span className="block text-xs text-cool-grey">
@@ -98,8 +114,8 @@ export function InstitutionRates({ rates, institutionName }: { rates: DirectoryR
         </table>
       </div>
       <p className="text-xs text-cool-grey">
-        Buy is what the institution pays you for 1 unit of the first currency; sell is what you pay them. Fees are not
-        included here. To see what you would receive after fees, compare providers.
+        Buy is what the institution pays you for 1 unit of the first currency; sell is what you pay them. The fee is the fixed fee plus the
+        percentage fee on a 1,000 transfer. To see what you would receive after fees, compare providers.
       </p>
       <div className="flex flex-wrap gap-2">
         {pairs.map((pair) => {

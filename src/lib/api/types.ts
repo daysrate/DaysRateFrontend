@@ -18,6 +18,8 @@ export type CurrencyPair = {
 };
 
 export type Country = {
+  /** What the institution and branch APIs take as `country`. */
+  id?: number;
   iso_code: string;
   name: string;
   default_currency: string | null;
@@ -36,9 +38,16 @@ export type Quotation = {
   pair: string;
   source: number;
   source_name: string;
+  /** The provider's type, e.g. "BANK"; null for a reference feed. */
+  institution_type?: string | null;
+  institution_type_label?: string | null;
   buy_rate: string | null;
   sell_rate: string | null;
   mid_rate: string | null;
+  fixed_fee?: string | null;
+  variable_fee_bps?: number | null;
+  delivery_method?: DeliveryMethod | "";
+  estimated_delivery_minutes?: number | null;
   quote_type: QuoteType;
   rate_timestamp: string;
   status: string;
@@ -49,6 +58,9 @@ export type ResultInstitution = {
   slug: string;
   logo: string | null;
   verified: boolean;
+  /** Institution type code and its display label, e.g. "BANK" / "Bank". */
+  type?: string;
+  type_label?: string;
 };
 
 export type ComparisonResult = {
@@ -73,6 +85,8 @@ export type ComparisonResult = {
   valid_until: string;
   quote_type: QuoteType;
   handoff_available: boolean;
+  /** Paid placement. Not sent by the API yet; when true the card is labelled "Sponsored". */
+  is_sponsored?: boolean;
   calculation_breakdown: Record<string, string | number | null>;
 };
 
@@ -145,6 +159,10 @@ export type DirectoryInstitution = {
   supported_currencies: string[];
   branch_count: number;
   verified_at: string | null;
+  /** From the institution's current (non-stale) rates. Absent on older API versions. */
+  current_pairs?: number;
+  delivery_methods?: { value: string; label: string }[];
+  rates_updated_at?: string | null;
 };
 
 export type DirectoryBranch = {

@@ -56,7 +56,7 @@ describe("ComparisonResults", () => {
     const user = userEvent.setup();
     renderWithQuery(<ComparisonResults search={search} />);
     const [first] = await screen.findAllByRole("article");
-    await user.click(within(first).getByRole("button", { name: /how this is calculated/i }));
+    await user.click(within(first).getByRole("button", { name: /breakdown/i }));
     expect(within(first).getByText("Spread / markup").nextElementSibling).toHaveTextContent("Not reported by provider");
     expect(within(first).getByText("Fixed fee").nextElementSibling).toHaveTextContent("5.00 USD");
   });
@@ -81,11 +81,41 @@ describe("ComparisonResults", () => {
     expect(within(cards[0]).getByText("#1")).toBeInTheDocument();
   });
 
+  it("filters by delivery method and delivery time on the client", async () => {
+    respondWith(
+      makeQuery({
+        results: [
+          makeResult({ delivery_method: "BANK_DEPOSIT", estimated_delivery_minutes: 240 }),
+          makeResult({ id: 12, rank: 2, provider_name: "Beta Remit", delivery_method: "MOBILE_WALLET", estimated_delivery_minutes: 5 }),
+        ],
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<ComparisonResults search={search} />);
+    await screen.findAllByRole("article");
+    await user.click(screen.getByLabelText("Mobile wallet"));
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    await user.click(screen.getByLabelText("Mobile wallet"));
+    await user.click(screen.getByLabelText("1 hour"));
+    const cards = screen.getAllByRole("article");
+    expect(cards).toHaveLength(1);
+    expect(within(cards[0]).getByRole("heading", { name: "Beta Remit" })).toBeInTheDocument();
+  });
+
+  it("says how many providers were left out and why", async () => {
+    respondWith(makeQuery({ excluded_summary: { stale: 1, outside_limits: 2 } }));
+    const user = userEvent.setup();
+    renderWithQuery(<ComparisonResults search={search} />);
+    await screen.findAllByRole("article");
+    await user.click(screen.getByRole("button", { name: /3 providers left out of this comparison/ }));
+    expect(screen.getByText(/amount outside the provider's limits/)).toBeInTheDocument();
+  });
+
   it("asks the backend to re-sort instead of sorting locally", async () => {
     const user = userEvent.setup();
     renderWithQuery(<ComparisonResults search={search} />);
     await screen.findAllByRole("article");
-    await user.selectOptions(screen.getByLabelText("Sort by"), "total_fees");
+    await user.click(within(screen.getByRole("group", { name: "Sort by" })).getByRole("button", { name: "Lowest fees" }));
     expect(replace).toHaveBeenCalledWith(expect.stringContaining("sort=total_fees"), { scroll: false });
   });
 

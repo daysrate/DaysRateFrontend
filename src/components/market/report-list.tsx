@@ -8,9 +8,9 @@ export const formatPeriod = (start: string, end: string) => (start === end ? for
 
 export function ReportList({ reports }: { reports: MarketReport[] }) {
   return (
-    <ul className="divide-y divide-border rounded-xl border border-border bg-white">
+    <ul className="divide-y divide-border rounded-xl border border-line bg-white">
       {reports.map((r) => (
-        <li key={r.slug} className="relative p-5 hover:bg-pale-blue/50">
+        <li key={r.slug} className="relative p-5 hover:bg-[#f7faff]">
           <h3 className="font-semibold text-navy">
             <Link href={`/market-insights/reports/${r.slug}`} className="after:absolute after:inset-0">
               {r.title}

@@ -14,7 +14,7 @@ export default async function MethodologyPage() {
   return (
     <>
       <PageHero title="How we calculate market insights" />
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6">
+      <div className="container-page space-y-8 py-8">
         {data ? (
           <>
             <Markdown text={data.text} />

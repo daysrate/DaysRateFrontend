@@ -14,12 +14,12 @@ function addressLines(b: DirectoryBranch): string[] {
 
 export function BranchList({ branches }: { branches: DirectoryBranch[] }) {
   if (branches.length === 0) {
-    return <p className="rounded-xl border border-dashed border-border bg-white p-6 text-sm text-cool-grey">No verified branches listed.</p>;
+    return <p className="rounded-xl border border-line bg-white p-6 text-sm text-cool-grey">No verified branches listed.</p>;
   }
   return (
     <ul className="grid gap-4 md:grid-cols-2">
       {branches.map((b) => (
-        <li key={b.id} className="rounded-xl border border-border bg-white p-5">
+        <li key={b.id} className="rounded-xl border border-line bg-white p-5">
           <h3 className="font-semibold text-navy">{b.name}</h3>
           <div className="mt-3 space-y-2 text-sm text-ink">
             {addressLines(b).length > 0 && (

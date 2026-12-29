@@ -13,7 +13,13 @@ export function RateTypeNote({ info }: { info: RateTypeInfo }) {
 export function FigureTiles({ summary: s, rateType }: { summary: MarketFigures; rateType: RateType }) {
   const tiles: [string, string, string][] = [
     ["Average over the period", formatAverage(s.period_average), `${s.days_ok} of ${s.days_total} days had enough data`],
-    ["Change", formatPercent(s.change_pct, { signed: true }), "First to last published day"],
+    [
+      "Change over period",
+      formatPercent(s.change_pct, { signed: true }),
+      s.first && s.last ? `${formatAverage(s.first.average)} → ${formatAverage(s.last.average)}` : "First to last published day",
+    ],
+    ["Highest day", formatAverage(s.highest_daily_average), "Highest daily average"],
+    ["Lowest day", formatAverage(s.lowest_daily_average), "Lowest daily average"],
     [
       "Volatility",
       formatPercent(s.volatility_pct),
@@ -28,11 +34,11 @@ export function FigureTiles({ summary: s, rateType }: { summary: MarketFigures; 
     ]);
   }
   return (
-    <dl className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
       {tiles.map(([label, value, note]) => (
         <div key={label} className="bg-white p-4">
           <dt className="text-sm text-cool-grey">{label}</dt>
-          <dd className="mt-1 text-2xl font-semibold text-navy">{value}</dd>
+          <dd className="figures mt-1 text-2xl font-semibold text-navy">{value}</dd>
           <dd className="mt-1 text-sm text-cool-grey">{note}</dd>
         </div>
       ))}
@@ -42,7 +48,7 @@ export function FigureTiles({ summary: s, rateType }: { summary: MarketFigures; 
 
 export function NotEnoughData({ summary, minimum }: { summary: MarketFigures; minimum: number }) {
   return (
-    <div role="status" className="rounded-xl border border-dashed border-border bg-white px-6 py-10 text-center">
+    <div role="status" className="rounded-xl border border-line bg-white px-6 py-10 text-center">
       <p className="text-lg font-semibold text-navy">Not enough data for this period</p>
       <p className="mx-auto mt-2 max-w-lg text-sm text-cool-grey">
         {summary.quotes === 0
@@ -57,7 +63,7 @@ export function RegionTable({ regions }: { regions: MarketRegion[] }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
       <table className="figures w-full bg-white text-right text-sm">
-        <thead className="bg-pale-blue text-navy">
+        <thead className="bg-[#f7f9fc] text-xs uppercase tracking-wide text-cool-grey">
           <tr>
             <th scope="col" className="px-4 py-3 text-left">Provider country</th>
             <th scope="col" className="px-4 py-3">Average</th>

@@ -32,10 +32,10 @@ export function CourseCard({ course }: { course: AcademyCourse }) {
 
 function Card({ href, title, summary, image, eyebrow, footer }: { href: string; title: string; summary: string; image: string | null; eyebrow: string; footer: string | null }) {
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-md focus-within:ring-3 focus-within:ring-ring/40">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white transition-shadow hover:border-brand-blue/40 hover:shadow-md focus-within:ring-3 focus-within:ring-ring/40">
       {image && <Image src={image} alt="" width={640} height={320} className="aspect-[2/1] w-full object-cover" />}
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-sm text-cool-grey">{eyebrow}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand-blue">{eyebrow}</p>
         <h3 className="mt-1 font-semibold text-navy">
           <Link href={href} className="outline-none after:absolute after:inset-0">
             {title}

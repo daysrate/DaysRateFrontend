@@ -1,16 +1,13 @@
 export type NavLink = { href: string; label: string; ready: boolean };
 
-// `ready: false` routes are planned for later Phase 4 slices
-// (docs/phase4/01-architecture-plan.md §7); they render as "coming soon"
-// instead of linking to a page that doesn't exist yet.
+// Five destinations keep the header on one line at laptop widths; company
+// pages (about, businesses, data licensing) live in the footer.
 export const MAIN_NAV: NavLink[] = [
-  { href: "/compare", label: "Compare Rates", ready: true },
-  { href: "/rates", label: "Market Rates", ready: false },
-  { href: "/institutions", label: "Institutions", ready: true },
-  { href: "/market-insights", label: "Market Insights", ready: true },
-  { href: "/education", label: "Academy", ready: true },
-  { href: "/business", label: "For Businesses", ready: false },
-  { href: "/about", label: "About Us", ready: true },
+  { href: "/compare", label: "Compare", ready: true },
+  { href: "/rates", label: "Live rates", ready: true },
+  { href: "/institutions", label: "Providers", ready: true },
+  { href: "/market-insights", label: "Market insights", ready: true },
+  { href: "/education", label: "Learn", ready: true },
 ];
 
 export const FOOTER_GROUPS: { heading: string; links: { href: string; label: string }[] }[] = [
@@ -18,7 +15,8 @@ export const FOOTER_GROUPS: { heading: string; links: { href: string; label: str
     heading: "Compare",
     links: [
       { href: "/compare", label: "Compare rates" },
-      { href: "/institutions", label: "Verified institutions" },
+      { href: "/rates", label: "Live rates" },
+      { href: "/institutions", label: "Verified providers" },
     ],
   },
   {
@@ -33,6 +31,9 @@ export const FOOTER_GROUPS: { heading: string; links: { href: string; label: str
     heading: "Company",
     links: [
       { href: "/about", label: "About us" },
+      { href: "/for-institutions", label: "For institutions" },
+      { href: "/business", label: "For businesses" },
+      { href: "/data", label: "Data licensing" },
       { href: "/contact", label: "Contact" },
     ],
   },

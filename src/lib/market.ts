@@ -34,7 +34,7 @@ export function parseMarketParams(raw: RawParams, pairs: string[]): { pair: stri
   };
 }
 
-export type ChartRow = { date: string; average: number | null; band: [number, number] | null; alone: boolean; point: MarketPoint };
+export type ChartRow = { date: string; average: number | null; band: [number, number] | null; high: number | null; alone: boolean; point: MarketPoint };
 
 /**
  * Numbers for drawing only; every figure shown as text comes from the API's
@@ -47,6 +47,7 @@ export function chartRows(series: MarketPoint[]): ChartRow[] {
     date: point.date,
     average: ok(i) ? Number(point.average) : null,
     band: ok(i) && point.low !== null && point.high !== null ? [Number(point.low), Number(point.high)] : null,
+    high: ok(i) && point.high !== null ? Number(point.high) : null,
     alone: ok(i) && !ok(i - 1) && !ok(i + 1),
     point,
   }));

@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ReportPage({ params }: Props) {
   const report = await load((await params).slug);
   return (
-    <article className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6">
+    <article className="container-page space-y-8 py-8">
       <header className="max-w-3xl space-y-4">
         <Breadcrumb
           items={[

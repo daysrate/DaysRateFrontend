@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CoursePage({ params }: Props) {
   const course = await load((await params).slug);
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6">
+    <div className="container-page space-y-8 py-8">
       <header className="max-w-3xl space-y-4">
         <Breadcrumb items={[{ href: "/education", label: "Academy" }]} />
         <h1 className="text-3xl font-semibold tracking-tight text-navy sm:text-4xl">{course.title}</h1>
@@ -43,9 +43,9 @@ export default async function CoursePage({ params }: Props) {
         <h2 id="lessons" className="text-xl font-semibold text-navy">
           Lessons
         </h2>
-        <ol className="mt-4 divide-y divide-border rounded-xl border border-border bg-white">
+        <ol className="mt-4 divide-y divide-border rounded-xl border border-line bg-white">
           {course.lessons.map((lesson, i) => (
-            <li key={lesson.slug} className="relative flex items-start gap-4 p-4 hover:bg-pale-blue/50">
+            <li key={lesson.slug} className="relative flex items-start gap-4 p-4 hover:bg-[#f7faff]">
               <span className="figures w-5 shrink-0 text-cool-grey">{i + 1}</span>
               <div className="min-w-0 flex-1">
                 <Link href={`/education/${lesson.slug}`} className="font-medium text-navy after:absolute after:inset-0">
